@@ -28,7 +28,7 @@
       <div>
         <h1 id="intro">Check contrasts before you fit.</h1>
         <p class="lead">Audit an exported model matrix and report an exact proof for each contrast. Check that sample IDs in an optional feature-table header agree with the design.</p>
-        <a class="primary" href="#demo">Explore a proof receipt <span aria-hidden="true">↓</span></a>
+        <a class="primary" href="#demo">Explore an audit report <span aria-hidden="true">↓</span></a>
       </div>
       <dl class="hero-steps">
         <div><dt>Export</dt><dd>The matrix you actually intend to fit, with its coefficient names and sample IDs.</dd></div>
@@ -39,16 +39,17 @@
 
     <section class="section" id="demo" aria-labelledby="demo-title">
       <div class="section-heading">
-        <h2 id="demo-title">Read a proof receipt</h2>
-        <p>Choose a synthetic design or open a receipt from the CLI. Files you open stay in this browser. Use the CLI to verify the proofs against the original inputs.</p>
+        <h2 id="demo-title">Read an audit report</h2>
+        <p>Choose a synthetic example or open a proof receipt or counts-only report from the CLI. Files you open stay in this browser. Use the CLI to verify full proofs against the original inputs.</p>
       </div>
       <div class="viewer">
         <div class="viewer-controls">
           <fieldset>
-            <legend>Synthetic designs</legend>
+            <legend>Synthetic examples</legend>
             <div class="controls">
               <button type="button" data-example="confounded" aria-pressed="false">Condition and batch</button>
               <button type="button" data-example="paired" aria-pressed="false">Paired samples</button>
+              <button type="button" data-example="counts" aria-pressed="false">Counts-only example</button>
             </div>
           </fieldset>
           <div class="local-controls">
@@ -78,6 +79,7 @@
             <div class="alignment">
               <h4>Sample header</h4>
               <p id="alignment-status"></p>
+              <dl id="alignment-counts" hidden></dl>
               <details id="alignment-details" hidden>
                 <summary>See sample alignment</summary>
                 <dl id="alignment-evidence"></dl>
@@ -86,7 +88,7 @@
             <a id="receipt-json" download hidden>Download example JSON</a>
           </aside>
 
-          <div class="contrast-area">
+          <div class="contrast-area" id="detailed-report" hidden>
             <div role="group" aria-label="Contrasts" class="contrasts" id="contrast-choices"></div>
             <article id="certificate" class="certificate" aria-labelledby="proof-title">
               <h3 id="proof-title"></h3>
@@ -95,6 +97,17 @@
               <div id="proof-data"></div>
             </article>
           </div>
+          <article class="contrast-area" id="counts-report" aria-labelledby="counts-title" hidden>
+            <div class="counts-heading">
+              <h3 id="counts-title">Contrast totals</h3>
+              <p class="badge" id="counts-status"></p>
+            </div>
+            <dl class="design-facts count-facts">
+              <div><dt>Total</dt><dd id="contrast-total"></dd></div>
+              <div><dt>Estimable</dt><dd id="contrast-estimable"></dd></div>
+              <div><dt>Blocked</dt><dd id="contrast-blocked"></dd></div>
+            </dl>
+          </article>
         </div>
       </div>
       <p class="related-links"><a href="https://github.com/vxxqv/omics-design-audit/tree/main/examples">Example matrices and contrasts</a> <a href="#proofs">How to read each proof</a></p>
