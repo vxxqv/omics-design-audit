@@ -1,0 +1,17 @@
+name: Audit result or input problem
+description: Report a reproducible matrix, contrast, or receipt issue using synthetic inputs
+body:
+  - type: textarea
+    id: reproducer
+    attributes:
+      label: Minimal synthetic reproducer
+      description: Include the smallest model matrix and contrasts, version, and command. Omit private sample IDs and confidential data.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed result
+      description: Explain which contrast you expected to pass or block and why.
+    validations:
+      required: true

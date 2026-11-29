@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: Cite the version that produced your audit receipt.
+title: Omics Design Audit
+type: software
+version: 0.1.0
+authors:
+  - family-names: Patni
+    given-names: Vivaan
+    orcid: https://orcid.org/0009-0005-1859-5107
+license: MIT
+repository-code: https://github.com/vxxqv/omics-design-audit
+url: https://vxxqv.github.io/omics-design-audit/
+abstract: Exact rank and contrast estimability certificates for exported omics model matrices.
+keywords:
+  - bioinformatics
+  - experimental design
+  - estimability
+  - reproducibility
