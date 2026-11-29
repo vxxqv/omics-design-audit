@@ -1,0 +1,53 @@
+name: Check the published design audit wheel
+description: Verify the pinned wheel and check three synthetic counts-only outcomes.
+
+inputs:
+  install-only:
+    description: Set to true to install the verified wheel without running the examples.
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.11'
+    - name: Verify and install the release wheel
+      shell: bash
+      run: |
+        release_dir="$(mktemp -d "$RUNNER_TEMP/design-audit-release.XXXXXX")"
+        wheel="$release_dir/omics_design_audit-0.2.0-py3-none-any.whl"
+        digest=cef0a5e4dc72ce968494ac7870e3179a01a4241fd3a422f5d9afa15fb8c11dee
+        curl --fail --silent --show-error --location \
+          --proto '=https' --proto-redir '=https' --max-time 120 \
+          --output "$wheel" \
+          "https://github.com/vxxqv/omics-design-audit/releases/download/v0.2.0/${wheel##*/}"
+
+        install_verified() {
+          local package="$1" environment="$2"
+          printf '%s  %s\n' "$digest" "$package" | sha256sum --check --status || return
+          python -I -m venv "$environment" || return
+          PIP_CONFIG_FILE=/dev/null "$environment/bin/python" -I -m pip \
+            --isolated --disable-pip-version-check install --no-index --no-deps --no-cache-dir "$package"
+        }
+
+        mkdir "$release_dir/changed"
+        changed="$release_dir/changed/${wheel##*/}"
+        cp "$wheel" "$changed"
+        printf '\nchanged wheel bytes\n' >> "$changed"
+        changed_status=0
+        install_verified "$changed" "$release_dir/rejected-venv" || changed_status=$?
+        if [[ "$changed_status" != 1 || -e "$release_dir/rejected-venv" ]]; then
+          echo 'The changed wheel was not rejected before installation.' >&2
+          exit 1
+        fi
+
+        install_verified "$wheel" "$RUNNER_TEMP/design-audit-venv"
+    - name: Check synthetic outcomes
+      if: inputs.install-only != 'true'
+      shell: bash
+      env:
+        ODA_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        "$RUNNER_TEMP/design-audit-venv/bin/python" -I "$ODA_ACTION_PATH/check_examples.py" \
+          >> "$GITHUB_STEP_SUMMARY"
