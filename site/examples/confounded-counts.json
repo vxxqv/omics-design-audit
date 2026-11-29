@@ -1,0 +1,20 @@
+{
+  "format": "omics-design-audit/counts-v1",
+  "status": "blocked",
+  "design": {
+    "samples": 4,
+    "columns": 3,
+    "rank": 2,
+    "residual_df": 2
+  },
+  "alignment": {
+    "status": "reordered",
+    "absent_from_model": 0,
+    "missing_from_header": 0
+  },
+  "contrasts": {
+    "total": 2,
+    "estimable": 1,
+    "non_estimable": 1
+  }
+}
