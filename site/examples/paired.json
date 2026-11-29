@@ -1,0 +1,79 @@
+{
+  "format": "omics-design-audit/v1",
+  "inputs": {
+    "model_sha256": "e670684c7210fdf21fa0b9b4e405f6bb3bcd18d0a1a9c77cd8bee1ac431a69cd",
+    "contrasts_sha256": "654077fd12bda6334dcce3ad35990ecdb2a166fc455cc20371eb40808a5ffc0a"
+  },
+  "design": {
+    "samples": 4,
+    "columns": [
+      "intercept",
+      "pair_2",
+      "condition_B"
+    ],
+    "rank": 3,
+    "residual_df": 1,
+    "certificate": {
+      "minor_rows": [
+        1,
+        3,
+        2
+      ],
+      "minor_columns": [
+        1,
+        2,
+        3
+      ],
+      "minor_transpose_inverse": [
+        [
+          "1",
+          "-1",
+          "-1"
+        ],
+        [
+          "0",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "1"
+        ]
+      ],
+      "nullspace": []
+    }
+  },
+  "alignment": {
+    "status": "aligned",
+    "header_sha256": "5e4f35c7e6a52181d482f8dad03b4909abc11e862715ffaaab577b81722d2177",
+    "absent_from_model": [],
+    "missing_from_header": [],
+    "header_positions_in_model_order": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "contrasts": [
+    {
+      "name": "condition B vs A",
+      "coefficients": [
+        "0",
+        "0",
+        "1"
+      ],
+      "estimable": true,
+      "certificate": {
+        "kind": "row_space",
+        "weights": [
+          "-1",
+          "1",
+          "0",
+          "0"
+        ]
+      }
+    }
+  ]
+}

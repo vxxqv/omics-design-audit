@@ -1,0 +1,5 @@
+sample_id,intercept,pair_2,condition_B
+P01-A,1,0,0
+P01-B,1,0,1
+P02-A,1,1,0
+P02-B,1,1,1
