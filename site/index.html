@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4ed">
+  <meta name="description" content="Check whether a named contrast is estimable from an exported model matrix, and inspect its exact proof.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="canonical" href="https://vxxqv.github.io/omics-design-audit/">
+  <title>Omics Design Audit · Exact contrast checks</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <nav class="wrap" aria-label="Main navigation">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Omics Design Audit</a>
+      <a href="#demo">Demo</a>
+      <a href="#cli">CLI</a>
+      <a href="#proofs">Proofs</a>
+      <a href="https://github.com/vxxqv/omics-design-audit">Source <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="wrap" id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="intro">
+      <div>
+        <h1 id="intro">Check contrasts before you fit.</h1>
+        <p class="lead">Audit an exported model matrix and report an exact proof for each contrast. Check that sample IDs in an optional feature-table header agree with the design.</p>
+        <a class="primary" href="#demo">Explore a proof receipt <span aria-hidden="true">↓</span></a>
+      </div>
+      <dl class="hero-steps">
+        <div><dt>Export</dt><dd>The matrix you actually intend to fit, with its coefficient names and sample IDs.</dd></div>
+        <div><dt>Audit</dt><dd>The requested contrasts and, optionally, the feature table’s sample header.</dd></div>
+        <div><dt>Verify</dt><dd>The saved rank and contrast certificates against the same original inputs.</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="demo" aria-labelledby="demo-title">
+      <div class="section-heading">
+        <h2 id="demo-title">Read a proof receipt</h2>
+        <p>Choose a synthetic design or open a receipt from the CLI. Files you open stay in this browser. Use the CLI to verify the proofs against the original inputs.</p>
+      </div>
+      <div class="viewer">
+        <div class="viewer-controls">
+          <fieldset>
+            <legend>Synthetic designs</legend>
+            <div class="controls">
+              <button type="button" data-example="confounded" aria-pressed="false">Condition and batch</button>
+              <button type="button" data-example="paired" aria-pressed="false">Paired samples</button>
+            </div>
+          </fieldset>
+          <div class="local-controls">
+            <button type="button" id="open-file">Open local receipt</button>
+            <input type="file" accept=".json,application/json,text/plain" id="file-input" aria-label="Local JSON receipt" hidden>
+          </div>
+        </div>
+        <p class="viewer-status" id="viewer-status" role="status"></p>
+        <p class="error" id="viewer-error" role="alert" hidden></p>
+        <noscript><p class="viewer-status">Enable JavaScript to inspect a receipt, or download the <a href="./examples/confounded.json">confounded receipt</a> and read it as JSON.</p></noscript>
+
+        <div class="receipt" id="receipt" hidden>
+          <aside class="receipt-overview" aria-labelledby="receipt-title">
+            <p class="receipt-source" id="receipt-source"></p>
+            <h3 id="receipt-title" tabindex="-1"></h3>
+            <p id="receipt-context" class="receipt-context"></p>
+            <dl class="design-facts">
+              <div><dt>Samples</dt><dd id="sample-count"></dd></div>
+              <div><dt>Columns</dt><dd id="column-count"></dd></div>
+              <div><dt>Reported rank</dt><dd id="design-rank"></dd></div>
+              <div><dt>Residual df</dt><dd id="residual-df"></dd></div>
+            </dl>
+            <details class="rank-details" id="rank-details" hidden>
+              <summary>Rank proof summary</summary>
+              <dl id="rank-evidence"></dl>
+            </details>
+            <div class="alignment">
+              <h4>Sample header</h4>
+              <p id="alignment-status"></p>
+              <details id="alignment-details" hidden>
+                <summary>See sample alignment</summary>
+                <dl id="alignment-evidence"></dl>
+              </details>
+            </div>
+            <a id="receipt-json" download hidden>Download example JSON</a>
+          </aside>
+
+          <div class="contrast-area">
+            <div role="group" aria-label="Contrasts" class="contrasts" id="contrast-choices"></div>
+            <article id="certificate" class="certificate" aria-labelledby="proof-title">
+              <h3 id="proof-title"></h3>
+              <p id="proof-summary"></p>
+              <p class="formula" id="proof-equation"></p>
+              <div id="proof-data"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+      <p class="related-links"><a href="https://github.com/vxxqv/omics-design-audit/tree/main/examples">Example matrices and contrasts</a> <a href="#proofs">How to read each proof</a></p>
+      <details class="doc-details">
+        <summary>Use the viewer offline</summary>
+        <p>Open <code>site/index.html</code> to inspect a local receipt. To use the bundled examples offline, run <code>python -m http.server 8000 --directory site --bind 127.0.0.1</code> from the checkout and open <a href="http://127.0.0.1:8000/">the local viewer</a>.</p>
+      </details>
+    </section>
+
+    <section class="section" id="cli" aria-labelledby="cli-title">
+      <div class="section-heading">
+        <h2 id="cli-title">Run it locally</h2>
+        <p>Python 3.11 or newer. Install the <a href="https://github.com/vxxqv/omics-design-audit/releases/tag/v0.1.0">versioned release</a>, or use a local checkout of the same tag.</p>
+      </div>
+      <pre><code>python -m pip install https://github.com/vxxqv/omics-design-audit/releases/download/v0.1.0/omics_design_audit-0.1.0-py3-none-any.whl</code></pre>
+      <h3>Audit the confounded example</h3>
+      <p>From the repository root, run the command below. It writes a new receipt and exits <code>1</code> because one contrast is blocked. Omit <code>--output</code> to write JSON to standard output.</p>
+      <pre><code>omics-design-audit audit --model examples/confounded/model.csv --contrasts examples/confounded/contrasts.csv --feature-table examples/confounded/feature-table.tsv --output proof.json</code></pre>
+      <h3>Verify the receipt</h3>
+      <p>Use the same original model, contrasts and, when supplied, feature table. A valid certificate for a blocked contrast verifies successfully.</p>
+      <pre><code>omics-design-audit verify proof.json --model examples/confounded/model.csv --contrasts examples/confounded/contrasts.csv --feature-table examples/confounded/feature-table.tsv</code></pre>
+      <h3>Exit codes</h3>
+      <table class="exit-codes">
+        <thead><tr><th scope="col">Code</th><th scope="col">Audit</th><th scope="col">Verify</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">0</th><td>All contrasts estimable and supplied sample IDs agree.</td><td>Rank and contrast certificates check against the supplied inputs.</td></tr>
+          <tr><th scope="row">1</th><td>At least one blocked contrast or a sample header mismatch. JSON is still emitted.</td><td>—</td></tr>
+          <tr><th scope="row">2</th><td>Input, file or arithmetic error.</td><td>Input error, mismatched inputs or failed certificate check.</td></tr>
+        </tbody>
+      </table>
+      <details class="doc-details">
+        <summary>Input files and compatibility</summary>
+        <dl class="inputs">
+          <dt>Model matrix</dt><dd>UTF-8 CSV or TSV. Begin with <code>sample_id</code> followed by unique coefficient names. Use one row per sample, up to 512 rows and 64 coefficient columns.</dd>
+          <dt>Named contrasts</dt><dd>Start with <code>contrast</code> followed by the same coefficient names. Columns match by name and may be in a different order. Supply up to 32 nonzero contrasts with distinct names.</dd>
+          <dt>Numeric values</dt><dd>Use integers, plain decimals, or fractions such as <code>1/3</code>. The tool interprets the values you exported exactly.</dd>
+          <dt>Optional feature table</dt><dd>The first header column identifies features and the remaining columns identify samples. The audit checks the header only and records a permutation when the same sample IDs are in a different order.</dd>
+        </dl>
+        <p>Export an explicit matrix from software such as <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/model.matrix.html">R’s <code>model.matrix()</code></a>. Preserve the sample IDs, coefficient names and coding used by your intended model.</p>
+      </details>
+    </section>
+
+    <section class="section" id="proofs" aria-labelledby="proofs-title">
+      <div class="section-heading">
+        <h2 id="proofs-title">What the proof establishes</h2>
+        <p>For a model matrix <var>X</var> and contrast <var>c</var>, the contrast is estimable exactly when <var>c</var> lies in the row space of <var>X</var>.</p>
+      </div>
+      <div class="proof-notes">
+        <article>
+          <h3>Row-space weights</h3>
+          <p class="formula">Xᵀw = c</p>
+          <p>The recorded weights <var>w</var> combine the sample rows to reconstruct the contrast. This certifies estimability.</p>
+        </article>
+        <article>
+          <h3>Null-space witness</h3>
+          <p class="formula">Xv = 0, cᵀv ≠ 0</p>
+          <p>The direction <var>v</var> changes the contrast while leaving the fitted values unchanged. This certifies that the contrast is blocked.</p>
+        </article>
+      </div>
+      <details class="doc-details">
+        <summary>Receipt format and scope</summary>
+        <p><code>omics-design-audit/v1</code> records SHA-256 digests of the model and contrast files, named contrast vectors, exact rational proof strings, and optional feature-header alignment. The CLI checks rank using an invertible minor and independent null-space vectors, then checks each contrast certificate against the original matrix.</p>
+        <p>Estimability depends on the supplied coding. Model fit, statistical power and biological interpretation require separate evidence.</p>
+      </details>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>Omics Design Audit</span><a href="https://github.com/vxxqv/omics-design-audit">GitHub repository</a></div></footer>
+</body>
+</html>
