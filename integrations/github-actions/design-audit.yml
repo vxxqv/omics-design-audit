@@ -1,0 +1,36 @@
+name: Design audit example
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-design-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Verify and install the release wheel
+        shell: bash
+        run: |
+          wheel="$RUNNER_TEMP/omics_design_audit-0.2.0-py3-none-any.whl"
+          curl --fail --silent --show-error --location \
+            --proto '=https' --proto-redir '=https' --max-time 120 \
+            --output "$wheel" \
+            "https://github.com/vxxqv/omics-design-audit/releases/download/v0.2.0/${wheel##*/}"
+          printf '%s  %s\n' 'cef0a5e4dc72ce968494ac7870e3179a01a4241fd3a422f5d9afa15fb8c11dee' "$wheel" |
+            sha256sum --check --status
+          python -I -m venv "$RUNNER_TEMP/design-audit-venv"
+          PIP_CONFIG_FILE=/dev/null "$RUNNER_TEMP/design-audit-venv/bin/python" -I -m pip \
+            --isolated --disable-pip-version-check install --no-index --no-deps --no-cache-dir "$wheel"
+      - name: Check synthetic outcomes
+        run: |
+          "$RUNNER_TEMP/design-audit-venv/bin/python" -I integrations/github-actions/check_examples.py \
+            >> "$GITHUB_STEP_SUMMARY"
