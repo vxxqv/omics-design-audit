@@ -17,6 +17,8 @@ omics-design-audit --version
 
 Download or clone the repository at the same version to use the examples. To build from that source, run `python -m pip install .` in the source directory.
 
+For a disconnected machine, transfer and install the exact release wheel from a local directory, then verify both successful and blocked audit receipts. [Hash-pinned offline installation](integrations/offline/README.md)
+
 ## Quickstart
 
 From the root of the source tree, try the paired example.
