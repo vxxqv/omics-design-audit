@@ -5,7 +5,7 @@
 3. Run `audit` before fitting. Keep the original model matrix and contrast sheet with its JSON receipt. If you pass a feature table, inspect its alignment result and reconcile the order in the upstream analysis.
 4. Inspect each blocked contrast. If you change the model or contrast definition, record the reason and run a new audit. Keep the original diagnostic with the change history.
 
-This GitHub Actions recipe assumes the matrix and contrast sheet have been generated in `inputs/`. It preserves the receipt when the gate blocks the analysis.
+This GitHub Actions recipe uses the published 0.1.0 wheel to save a full proof receipt. Generate the matrix and contrast sheet in `inputs/` before these steps. The recipe preserves the receipt when the gate blocks the analysis.
 
 ```yaml
 - name: Install Omics Design Audit
@@ -25,7 +25,7 @@ Review the receipt fields before putting a project-specific output in public CI.
 
 ## Share an aggregate result in CI
 
-On a Linux runner, use a build with `--counts-only` support and generate `inputs/model.csv`, `inputs/contrasts.csv`, and `inputs/feature-table.tsv` before these steps. Omit `--feature-table` if the workflow does not check sample alignment. The artifact step keeps reports from completed audits, including blocked designs, while the audit step still fails on exit `1` or `2`.
+On a Linux runner, install Omics Design Audit 0.2.0 and generate `inputs/model.csv`, `inputs/contrasts.csv`, and `inputs/feature-table.tsv` before these steps. Omit `--feature-table` if the workflow does not check sample alignment. The artifact step keeps reports from completed audits, including blocked designs, while the audit step still fails on exit `1` or `2`.
 
 ```yaml
 - name: Audit planned contrasts and summarize the result

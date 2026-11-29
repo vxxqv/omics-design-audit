@@ -1,6 +1,6 @@
 # Omics Design Audit
 
-[![CI](https://github.com/vxxqv/omics-design-audit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/omics-design-audit/actions/workflows/ci.yml) [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24659760.svg)](https://doi.org/10.5281/zenodo.24659760)
+[![CI](https://github.com/vxxqv/omics-design-audit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/omics-design-audit/actions/workflows/ci.yml) [![v0.1.0 archive DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24659760.svg)](https://doi.org/10.5281/zenodo.24659760)
 
 Check which planned contrasts an exported omics model matrix can identify. Omics Design Audit produces an exact certificate for each contrast and for the matrix rank. Review the evidence before fitting, or run the check as a workflow gate after generating the matrix.
 
@@ -8,16 +8,16 @@ Check which planned contrasts an exported omics model matrix can identify. Omics
 
 ## Install
 
-Requires Python 3.11 or later. The installed command has no runtime dependencies and runs locally.
+Requires Python 3.11 or later. The installed command has no runtime dependencies and runs locally. Download the 0.2.0 wheel and install it from the directory where you saved it. [GitHub Releases](https://github.com/vxxqv/omics-design-audit/releases)
 
 ```sh
-python -m pip install https://github.com/vxxqv/omics-design-audit/releases/download/v0.1.0/omics_design_audit-0.1.0-py3-none-any.whl
+python -m pip install ./omics_design_audit-0.2.0-py3-none-any.whl
 omics-design-audit --version
 ```
 
 Download or clone the repository at the same version to use the examples. To build from that source, run `python -m pip install .` in the source directory.
 
-For a disconnected machine, transfer and install the exact release wheel from a local directory, then verify both successful and blocked audit receipts. [Hash-pinned offline installation](integrations/offline/README.md)
+The offline installation example verifies the published 0.1.0 wheel using its recorded SHA-256. [Hash-pinned offline installation](integrations/offline/README.md)
 
 ## Quickstart
 
@@ -50,7 +50,7 @@ Use integers, finite decimals, or fractions such as `-1/2`. Exported decimals ar
 
 ## Share aggregate results
 
-With a build from this checkout, `--counts-only` runs the same exact audit and writes a compact report for CI or collaborator review.
+Omics Design Audit 0.2.0 adds `--counts-only`. It runs the same exact audit and writes a compact report for CI or collaborator review.
 
 ```sh
 omics-design-audit audit --counts-only --model examples/paired/model.csv --contrasts examples/paired/contrasts.csv --feature-table examples/paired/feature-table.tsv --output design-counts.json
@@ -67,4 +67,5 @@ This project complements [OpenOmicsBench](https://github.com/vxxqv/openomicsbenc
 - [Base R examples and independent cross-checks](integrations/r/README.md)
 - [Certificate reference and numerical scope](docs/certificates.md)
 - [Test and workflow guide](docs/workflow.md)
+- [Changelog](CHANGELOG.md)
 - [License](LICENSE) · [Cite this software](CITATION.cff) · [Report a security issue](SECURITY.md)

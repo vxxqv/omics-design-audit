@@ -1,4 +1,4 @@
-include CITATION.cff CONTRIBUTING.md SECURITY.md
+include CHANGELOG.md CITATION.cff CONTRIBUTING.md SECURITY.md
 recursive-include docs *.md
 recursive-include examples *.csv *.tsv
 recursive-include integrations *.md *.rst *.R *.py
