@@ -1,12 +1,15 @@
 """Integration tests for the installed program's input and receipt contracts."""
 
 from copy import deepcopy
+from importlib.metadata import PackageNotFoundError, version
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+
+from omics_design_audit import __version__
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +36,19 @@ class CliTest(unittest.TestCase):
         path = self.work / name
         path.write_bytes(content.encode("utf-8"))
         return path
+
+    def test_cli_version_matches_the_package_version(self):
+        result = subprocess.run(
+            [sys.executable, "-m", "omics_design_audit", "--version"],
+            capture_output=True, text=True, timeout=15, check=False,
+        )
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        self.assertEqual(result.stdout, f"omics-design-audit {__version__}\n")
+        try:
+            distribution_version = version("omics-design-audit")
+        except PackageNotFoundError:
+            return  # Running tests with PYTHONPATH=src before installing.
+        self.assertEqual(distribution_version, __version__)
 
     def test_blocked_and_estimable_in_same_receipt(self):
         result = self.call("audit")
@@ -105,6 +121,65 @@ class CliTest(unittest.TestCase):
         self.assertEqual(receipt["alignment"]["absent_from_model"], ["P02-a"])
         self.assertIsNone(receipt["alignment"]["header_positions_in_model_order"])
         self.assertTrue(receipt["contrasts"][0]["estimable"])
+
+    def test_counts_only_pass_has_a_distinct_aggregate_schema(self):
+        output = self.work / "counts.json"
+        result = self.call("audit", "--counts-only", "--output", output, example="paired")
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
+        self.assertEqual(json.loads(output.read_bytes()), {
+            "format": "omics-design-audit/counts-v1",
+            "status": "pass",
+            "design": {"samples": 4, "columns": 3, "rank": 3, "residual_df": 1},
+            "alignment": {"status": "aligned", "absent_from_model": 0, "missing_from_header": 0},
+            "contrasts": {"total": 1, "estimable": 1, "non_estimable": 0},
+        })
+        verified = self.call("verify", output, example="paired")
+        self.assertEqual(verified.returncode, 2, verified.stdout)
+        self.assertIn("expected receipt format omics-design-audit/v1", verified.stderr)
+        unaligned = self.call("audit", "--counts-only", example="paired", feature_table=False)
+        self.assertEqual(unaligned.returncode, 0, unaligned.stderr)
+        self.assertIsNone(json.loads(unaligned.stdout)["alignment"])
+
+    def test_counts_only_reports_a_blocked_contrast_without_names(self):
+        result = self.call("audit", "--counts-only")
+        self.assertEqual((result.returncode, result.stderr), (1, ""))
+        self.assertEqual(json.loads(result.stdout), {
+            "format": "omics-design-audit/counts-v1",
+            "status": "blocked",
+            "design": {"samples": 4, "columns": 3, "rank": 2, "residual_df": 2},
+            "alignment": {"status": "reordered", "absent_from_model": 0, "missing_from_header": 0},
+            "contrasts": {"total": 2, "estimable": 1, "non_estimable": 1},
+        })
+
+    def test_counts_only_blocks_header_drift_without_sample_ids(self):
+        model = self.write("matrix-private.csv", "sample_id,synthetic-coefficient\nrow-alpha,13/17\nrow-beta,17/29\n")
+        contrasts = self.write("comparison-private.csv", "contrast,synthetic-coefficient\nsynthetic-contrast,31/37\n")
+        feature_table = self.write("source-private.tsv", "feature\trow-alpha\trow-extra\n")
+        result = self.call("audit", "--counts-only", model=model, contrasts=contrasts, feature_table=feature_table)
+        self.assertEqual((result.returncode, result.stderr), (1, ""))
+        summary = json.loads(result.stdout)
+        self.assertEqual(summary["status"], "blocked")
+        self.assertEqual(summary["alignment"], {"status": "mismatch", "absent_from_model": 1, "missing_from_header": 1})
+        self.assertEqual(summary["contrasts"], {"total": 1, "estimable": 1, "non_estimable": 0})
+        for token in ("synthetic-coefficient", "synthetic-contrast", "row-alpha", "row-beta",
+                      "row-extra", "13/17", "17/29", "31/37", "private.", "sha256",
+                      "certificate", "weights", "header_positions"):
+            self.assertNotIn(token, result.stdout)
+
+    def test_counts_only_errors_dont_expose_detailed_diagnostics(self):
+        model = self.write("path-marker.csv", "sample_id,a\nlabel-marker,1\nlabel-marker,1\n")
+        result = self.call("audit", "--counts-only", model=model)
+        self.assertEqual((result.returncode, result.stdout), (2, ""))
+        self.assertIn("reading the model matrix", result.stderr)
+        self.assertNotIn("path-marker", result.stderr)
+        self.assertNotIn("label-marker", result.stderr)
+
+        output = self.write("output-marker.json", "original")
+        result = self.call("audit", "--counts-only", "--output", output, example="paired")
+        self.assertEqual((result.returncode, result.stdout), (2, ""))
+        self.assertIn("writing the report", result.stderr)
+        self.assertNotIn("output-marker", result.stderr)
+        self.assertEqual(output.read_bytes(), b"original")
 
     def test_feature_rows_are_neither_decoded_nor_consumed(self):
         feature_table = self.work / "table.tsv"

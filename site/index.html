@@ -107,9 +107,9 @@
     <section class="section" id="cli" aria-labelledby="cli-title">
       <div class="section-heading">
         <h2 id="cli-title">Run it locally</h2>
-        <p>Python 3.11 or newer. Install the <a href="https://github.com/vxxqv/omics-design-audit/releases/tag/v0.1.0">versioned release</a>, or use a local checkout of the same tag.</p>
+        <p>Python 3.11 or newer. Download the 0.2.0 wheel from <a href="https://github.com/vxxqv/omics-design-audit/releases">GitHub Releases</a>. This version adds aggregate-only output with <code>audit --counts-only</code>.</p>
       </div>
-      <pre><code>python -m pip install https://github.com/vxxqv/omics-design-audit/releases/download/v0.1.0/omics_design_audit-0.1.0-py3-none-any.whl</code></pre>
+      <pre><code>python -m pip install ./omics_design_audit-0.2.0-py3-none-any.whl</code></pre>
       <h3>Audit the confounded example</h3>
       <p>From the repository root, run the command below. It writes a new receipt and exits <code>1</code> because one contrast is blocked. Omit <code>--output</code> to write JSON to standard output.</p>
       <pre><code>omics-design-audit audit --model examples/confounded/model.csv --contrasts examples/confounded/contrasts.csv --feature-table examples/confounded/feature-table.tsv --output proof.json</code></pre>
