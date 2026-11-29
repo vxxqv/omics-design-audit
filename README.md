@@ -48,6 +48,16 @@ Use integers, finite decimals, or fractions such as `-1/2`. Exported decimals ar
 
 `verify` takes the original files and the receipt. Exit `0` confirms its proofs and header evidence, including valid certificates that proved non-estimability. Gate analysis with the `audit` exit code. See [the workflow guide](docs/workflow.md) for preserving the audit report in CI.
 
+## Share aggregate results
+
+With a build from this checkout, `--counts-only` runs the same exact audit and writes a compact report for CI or collaborator review.
+
+```sh
+omics-design-audit audit --counts-only --model examples/paired/model.csv --contrasts examples/paired/contrasts.csv --feature-table examples/paired/feature-table.tsv --output design-counts.json
+```
+
+The report gives the design dimensions, rank, residual degrees of freedom, counts of estimable and non-estimable contrasts, and optional sample-alignment counts. It omits labels, input paths and hashes, reorder positions, and exact proofs. Review the aggregate counts before sharing, especially for small cohorts. Keep a full `audit` receipt privately if you need to run `verify` later. [Report format](docs/certificates.md#counts-only-report) · [CI recipe](docs/workflow.md#share-an-aggregate-result-in-ci)
+
 ## What the evidence means
 
 In an encoded model with design matrix \(X\), a contrast \(c^T\beta\) is estimable when \(c\) lies in the row space of \(X\). The tool shows this with sample-row weights or an explicit null direction. A full-rank design can still have zero residual degrees of freedom. An estimable contrast certifies a property of the exported matrix. Statistical uncertainty, model-fitting compatibility, causal interpretation, and biological validity require separate evidence.

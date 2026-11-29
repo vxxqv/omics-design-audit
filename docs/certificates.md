@@ -23,3 +23,16 @@ In the confounded demo the `condition_B` and `batch_2` columns are identical. A 
 The design matrix can have at most 512 rows and 64 columns. The contrast file can have at most 32 rows. Both UTF-8 table files are limited to 4 MiB, and each input rational's numerator and denominator are limited to 128 bits. Valid inputs can still exceed the intermediate arithmetic limit of 8,192 bits per part. The CLI reports an error if it reaches that limit or if a receipt exceeds 16 MiB. TSV and CSV are recognized by suffix; quoted delimiters and UTF-8 BOMs are supported. The feature table header must be entirely on the first line.
 
 Exact arithmetic refers to the exported numeric matrix. Near-collinearity in a floating-point matrix can be important even when the exported rationals are independent. The audit neither evaluates conditioning nor chooses how to round a model matrix. Some fitting software requires full column rank even if an individual contrast is estimable. Represent the matrix that the planned model will actually use. [DESeq2 design guidance](https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html#model-matrix-not-full-rank) · [R estimability reference](https://rvlenth.github.io/estimability/reference/nonest.basis.html)
+
+## Counts-only report
+
+`audit --counts-only` runs the same proof calculations and enforces the same limits, including the full receipt size limit. Its JSON has `format` equal to `omics-design-audit/counts-v1`.
+
+| Report field | Meaning |
+| --- | --- |
+| `status` | `pass` when every contrast is estimable and any checked sample IDs reconcile. `blocked` when a contrast is non-estimable or sample IDs differ. |
+| `design` | Integer `samples`, `columns`, `rank`, and `residual_df`. |
+| `alignment` | `null` if no feature table was supplied. Otherwise, `status` is `aligned`, `reordered`, or `mismatch`, with integer counts `absent_from_model` and `missing_from_header`. |
+| `contrasts` | Integer `total`, `estimable`, and `non_estimable` counts. |
+
+The same exit codes apply. Exit `0` accompanies `pass`, exit `1` accompanies `blocked`, and exit `2` reports an input, arithmetic, or output failure. Diagnostics from a running counts-only audit identify the failed stage with no input values or paths. To investigate, run a detailed audit in a private environment. `verify` requires the full `omics-design-audit/v1` receipt.
