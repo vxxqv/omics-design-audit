@@ -2,6 +2,7 @@
 
 const RECEIPT_FORMAT = "omics-design-audit/v1";
 const MAX_BYTES = 16 * 1024 * 1024;
+const INLINE_VALUE_LENGTH = 24;
 const fraction = /^-?(?:0|[1-9][0-9]{0,2466})(?:\/[1-9][0-9]{0,2466})?$/;
 const examples = {
   confounded: {
@@ -132,6 +133,15 @@ function showRank(design) {
   }
 }
 
+function exactValue(value, context) {
+  if (value.length <= INLINE_VALUE_LENGTH) return document.createTextNode(value);
+  const details = node("details", undefined, "exact-disclosure");
+  const summary = node("summary", "Full value");
+  summary.setAttribute("aria-label", `Full value for ${context}`);
+  details.append(summary, node("code", value));
+  return details;
+}
+
 function proofTable(caption, headings, rows) {
   const table = node("table", undefined, "vector-table");
   table.createCaption().textContent = caption;
@@ -146,7 +156,11 @@ function proofTable(caption, headings, rows) {
     const row = body.insertRow();
     const labelCell = node("th", label);
     labelCell.scope = "row";
-    row.append(labelCell, ...values.map((value) => node("td", value)));
+    row.append(labelCell);
+    for (const [index, value] of values.entries()) {
+      const cell = row.insertCell();
+      cell.append(exactValue(value, `${headings[index + 1]}, ${headings[0]} ${label}`));
+    }
   }
   return table;
 }
@@ -160,7 +174,12 @@ function showContrast(design, contrast, buttons, index) {
   text("proof-summary", contrast.estimable
     ? "The certificate gives sample-row weights that reconstruct the selected contrast."
     : "The recorded direction changes the selected contrast while leaving fitted values unchanged.");
-  text("proof-equation", contrast.estimable ? "Xᵀw = c" : "Xv = 0, cᵀv = " + proof.dot);
+  const equation = id("proof-equation");
+  if (contrast.estimable) {
+    equation.textContent = "Xᵀw = c";
+  } else {
+    equation.replaceChildren("Xv = 0, cᵀv = ", exactValue(proof.dot, "the dot product"));
+  }
   const rows = design.columns.map((name, index) => contrast.estimable
     ? [name, contrast.coefficients[index]]
     : [name, contrast.coefficients[index], proof.vector[index]]);
