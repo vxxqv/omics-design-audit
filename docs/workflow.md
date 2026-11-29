@@ -23,6 +23,36 @@ This GitHub Actions recipe assumes the matrix and contrast sheet have been gener
 
 Review the receipt fields before putting a project-specific output in public CI. Each positive proof encodes row weights, each negative proof encodes a coefficient-space direction, and mismatched headers list the affected sample IDs.
 
+## Share an aggregate result in CI
+
+On a Linux runner, use a build with `--counts-only` support and generate `inputs/model.csv`, `inputs/contrasts.csv`, and `inputs/feature-table.tsv` before these steps. Omit `--feature-table` if the workflow does not check sample alignment. The artifact step keeps reports from completed audits, including blocked designs, while the audit step still fails on exit `1` or `2`.
+
+```yaml
+- name: Audit planned contrasts and summarize the result
+  id: counts_audit
+  shell: bash
+  run: |
+    report_dir="$(mktemp -d "$RUNNER_TEMP/design-counts.XXXXXX")"
+    report="$report_dir/design-counts.json"
+    status=0
+    omics-design-audit audit --counts-only \
+      --model inputs/model.csv --contrasts inputs/contrasts.csv \
+      --feature-table inputs/feature-table.tsv --output "$report" || status=$?
+    if [ "$status" -le 1 ]; then
+      printf 'report=%s\n' "$report" >> "$GITHUB_OUTPUT"
+    fi
+    exit "$status"
+- name: Keep the aggregate result
+  if: ${{ !cancelled() && steps.counts_audit.outputs.report != '' }}
+  uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+  with:
+    name: design-audit-counts
+    path: ${{ steps.counts_audit.outputs.report }}
+    if-no-files-found: error
+```
+
+Review the aggregate counts before running an upload on a public repository. Keep the full proof receipt somewhere appropriate for the source data if colleagues need to verify the audit independently.
+
 ## Reproduce the development checks
 
 ```sh
