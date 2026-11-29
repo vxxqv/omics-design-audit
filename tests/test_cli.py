@@ -1,12 +1,15 @@
 """Integration tests for the installed program's input and receipt contracts."""
 
 from copy import deepcopy
+from importlib.metadata import PackageNotFoundError, version
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+
+from omics_design_audit import __version__
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +36,19 @@ class CliTest(unittest.TestCase):
         path = self.work / name
         path.write_bytes(content.encode("utf-8"))
         return path
+
+    def test_cli_version_matches_the_package_version(self):
+        result = subprocess.run(
+            [sys.executable, "-m", "omics_design_audit", "--version"],
+            capture_output=True, text=True, timeout=15, check=False,
+        )
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        self.assertEqual(result.stdout.split()[-1], __version__)
+        try:
+            distribution_version = version("omics-design-audit")
+        except PackageNotFoundError:
+            return  # Running tests with PYTHONPATH=src before installing.
+        self.assertEqual(distribution_version, __version__)
 
     def test_blocked_and_estimable_in_same_receipt(self):
         result = self.call("audit")

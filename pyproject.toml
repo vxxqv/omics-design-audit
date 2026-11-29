@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omics-design-audit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Verifiable contrast estimability checks for exported omics model matrices"
 readme = "README.md"
 requires-python = ">=3.11"
