@@ -42,7 +42,9 @@ jobs:
           planemo lint --fail_level warn integrations/galaxy/omics_design_audit.xml
           planemo shed_lint --fail_level warn integrations/galaxy
       - name: Exercise the tool on Galaxy
+        env:
+          GALAXY_SKIP_CLIENT_BUILD: '1'
         run: |
           planemo test --galaxy_root galaxy-source --no_conda_auto_init --no_conda_auto_install \
-            --no_install_resolver_dependencies --no_shed_install --skip_client_build \
+            --no_install_resolver_dependencies --no_shed_install \
             integrations/galaxy/omics_design_audit.xml
