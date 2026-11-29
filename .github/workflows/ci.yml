@@ -44,3 +44,46 @@ jobs:
       - run: python -m pip install .
       - run: Rscript --vanilla integrations/r/export_cases.R build/r-cases
       - run: python integrations/r/check_receipts.py build/r-cases
+
+  offline-wheel:
+    name: Install and replay the pinned release wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Reject unavailable and changed packages before installing
+        shell: bash
+        run: |
+          wheel=omics_design_audit-0.1.0-py3-none-any.whl
+          mkdir -p build/offline/wheelhouse
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$RUNNER_TEMP/$wheel" \
+            "https://github.com/vxxqv/omics-design-audit/releases/download/v0.1.0/$wheel"
+          python -m venv build/offline/venv
+          export PIP_CONFIG_FILE=/dev/null
+          install_wheel() {
+            build/offline/venv/bin/python -I -m pip --isolated --disable-pip-version-check install \
+              --no-index --find-links build/offline/wheelhouse --no-cache-dir --only-binary=:all: --no-deps \
+              --require-hashes -r integrations/offline/requirements-v0.1.0.txt --report build/offline/install.json
+          }
+          if install_wheel >build/offline/missing.log 2>&1; then
+            echo 'Unexpected install with an empty wheelhouse' >&2
+            exit 1
+          fi
+          grep -F 'No matching distribution found' build/offline/missing.log
+          cp "$RUNNER_TEMP/$wheel" "build/offline/wheelhouse/$wheel"
+          printf '\nchanged archive bytes\n' >> "build/offline/wheelhouse/$wheel"
+          if install_wheel >build/offline/changed.log 2>&1; then
+            echo 'Unexpected install with a modified archive' >&2
+            exit 1
+          fi
+          grep -F 'DO NOT MATCH THE HASHES' build/offline/changed.log
+          cp "$RUNNER_TEMP/$wheel" "build/offline/wheelhouse/$wheel"
+          install_wheel
+      - name: Replay the three synthetic outcomes from the installed wheel
+        run: build/offline/venv/bin/python -I integrations/offline/smoke.py
