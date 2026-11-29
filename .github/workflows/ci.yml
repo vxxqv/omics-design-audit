@@ -102,3 +102,13 @@ jobs:
           install_wheel
       - name: Replay the three synthetic outcomes from the installed wheel
         run: build/offline/venv/bin/python -I integrations/offline/smoke.py
+
+  github-actions-example:
+    name: Check the published counts-only CI example
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./integrations/github-actions

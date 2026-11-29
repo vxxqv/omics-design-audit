@@ -7,8 +7,11 @@ the default branch, start it from the Actions tab.
 
 The job downloads the [Omics Design Audit 0.2.0 wheel](https://github.com/vxxqv/omics-design-audit/releases/tag/v0.2.0),
 checks its pinned SHA-256, and installs it in a fresh environment with the
-package index and dependency downloads disabled. The synthetic receipt checks
-run with that installed version and produce a summary like this.
+package index and dependency downloads disabled. The copyable workflow and
+the [maintained Linux CI job](../../.github/workflows/ci.yml) use the same
+[composite action](action.yml). Both check that a scratch copy with changed bytes
+is rejected before installation. The installed version then produces a summary
+like this.
 
 | Case | Outcome | Audit exit |
 | --- | --- | --- |
@@ -22,12 +25,15 @@ that the invalid case leaves no report.
 
 ## Gate your own exported design
 
-Keep the verified install step. Replace the synthetic check step with the
-following. Supply your matrix, contrasts, and optional feature-table header
-from your workflow's earlier steps. Omit `--feature-table` if you are not
-checking sample alignment.
+Set `install-only` on the composite action, then run your audit in the next
+step. Supply your matrix, contrasts, and optional feature-table header from
+your workflow's earlier steps. Omit `--feature-table` if you are not checking
+sample alignment.
 
 ```yaml
+- uses: ./integrations/github-actions
+  with:
+    install-only: 'true'
 - name: Gate the exported design
   shell: bash
   run: |
