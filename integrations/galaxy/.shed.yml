@@ -1,0 +1,11 @@
+name: omics_design_audit
+description: Audit contrast estimability against an exported omics design matrix
+long_description: |
+  Compute exact model-matrix rank and certify which contrasts are estimable.
+  The tool can also check feature-table sample IDs and returns a JSON receipt.
+type: unrestricted
+categories:
+  - Statistics
+  - Transcriptomics
+homepage_url: https://vxxqv.github.io/omics-design-audit/
+remote_repository_url: https://github.com/vxxqv/omics-design-audit/tree/main/integrations/galaxy
