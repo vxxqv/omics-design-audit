@@ -109,6 +109,8 @@ button[aria-pressed="true"] { background: var(--pale); color: var(--accent); bor
 .vector-table tbody th { font-weight: 500; }
 .vector-table td { font-family: var(--mono); }
 .vector-table + .vector-table { margin-top: .7rem; }
+.exact-disclosure summary { color: var(--accent); font: 650 .8rem/1.4 "Segoe UI", system-ui, sans-serif; padding-block: .2rem; }
+.exact-disclosure code { display: block; margin-top: .24rem; overflow-wrap: anywhere; }
 .related-links { display: flex; flex-wrap: wrap; gap: .45rem 1.25rem; margin-top: .65rem; font-size: .84rem; }
 
 #cli > h3 { margin-top: 1.15rem; margin-bottom: .28rem; }
