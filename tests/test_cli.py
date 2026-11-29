@@ -228,3 +228,10 @@ class CliTest(unittest.TestCase):
                 self.assertEqual(json.loads(generated.stdout), json.loads(snapshot.read_bytes()))
                 result = self.call("verify", snapshot, example=name)
                 self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_counts_only_example_matches_checked_in_inputs(self):
+        output = self.work / "confounded-counts.json"
+        result = self.call("audit", "--counts-only", "--output", output)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        snapshot = ROOT / "site" / "examples" / "confounded-counts.json"
+        self.assertEqual(output.read_bytes(), snapshot.read_bytes())

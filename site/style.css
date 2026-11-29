@@ -90,9 +90,13 @@ button[aria-pressed="true"] { background: var(--pale); color: var(--accent); bor
 .alignment dl, .rank-details dl { margin: .25rem 0 0; font-size: .8rem; }
 .alignment dt, .rank-details dt { color: var(--muted); }
 .alignment dd, .rank-details dd { margin: 0 0 .3rem; overflow-wrap: anywhere; font: .77rem/1.55 var(--mono); }
+#alignment-counts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .18rem .6rem; }
+#alignment-counts dd { margin: 0; }
 #receipt-json { display: inline-block; margin-top: .8rem; }
 
 .contrast-area { padding: 1rem clamp(.75rem, 2.2vw, 1.2rem); min-width: 0; }
+.counts-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .75rem; }
+.count-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .contrasts { display: flex; flex-wrap: wrap; gap: .44rem; padding: .28rem; margin: -.28rem -.28rem .67rem; max-height: 13rem; overflow-y: auto; }
 .contrast-button { display: grid; justify-items: start; text-align: left; max-width: 100%; overflow-wrap: anywhere; gap: .12rem; }
 .badge { background: var(--green-pale); color: var(--green); border-radius: .16rem; padding: .02rem .25rem; font-weight: 650; font-size: .71rem; }
@@ -141,6 +145,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: .25rem 1rem; justify-content
   .masthead nav { padding-block: .3rem; }
   .masthead .brand { flex-basis: 100%; }
   .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls [data-example="counts"] { grid-column: 1 / -1; }
   .viewer-controls fieldset { width: 100%; }
   .contrast-button { flex: 1 1 9rem; }
   .exit-codes th:first-child { width: 2.7rem; }

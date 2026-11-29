@@ -1,6 +1,7 @@
 "use strict";
 
 const RECEIPT_FORMAT = "omics-design-audit/v1";
+const COUNTS_FORMAT = "omics-design-audit/counts-v1";
 const MAX_BYTES = 16 * 1024 * 1024;
 const INLINE_VALUE_LENGTH = 24;
 const fraction = /^-?(?:0|[1-9][0-9]{0,2466})(?:\/[1-9][0-9]{0,2466})?$/;
@@ -14,6 +15,11 @@ const examples = {
     title: "Paired samples",
     path: "./examples/paired.json",
     context: "Each pair includes a sample in condition A and condition B. The condition contrast is estimable with the pair effect in the design.",
+  },
+  counts: {
+    title: "Condition and batch · counts only",
+    path: "./examples/confounded-counts.json",
+    context: "This report summarizes the condition and batch example for sharing.",
   },
 };
 const alignments = {
@@ -54,6 +60,51 @@ function positions(value, limit, expected) {
     && new Set(value).size === value.length;
 }
 
+function hasFields(value, fields) {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    && Object.keys(value).length === fields.length && fields.every((field) => Object.hasOwn(value, field));
+}
+
+function boundedInteger(value, minimum, maximum) {
+  return Number.isInteger(value) && value >= minimum && value <= maximum;
+}
+
+function parseCounts(receipt) {
+  if (!hasFields(receipt, ["format", "status", "design", "alignment", "contrasts"])) {
+    throw new Error("A counts-only report must contain only the aggregate fields.");
+  }
+  const { design, contrasts, alignment } = receipt;
+  if (!hasFields(design, ["samples", "columns", "rank", "residual_df"])
+    || !boundedInteger(design.samples, 1, 512) || !boundedInteger(design.columns, 1, 64)
+    || !boundedInteger(design.rank, 0, Math.min(design.samples, design.columns))
+    || design.residual_df !== design.samples - design.rank) {
+    throw new Error("The counts-only report has invalid design dimensions.");
+  }
+  if (!hasFields(contrasts, ["total", "estimable", "non_estimable"])
+    || !boundedInteger(contrasts.total, 1, 32) || !boundedInteger(contrasts.estimable, 0, contrasts.total)
+    || contrasts.non_estimable !== contrasts.total - contrasts.estimable) {
+    throw new Error("The counts-only report has invalid contrast totals.");
+  }
+  if (alignment !== null) {
+    if (!hasFields(alignment, ["status", "absent_from_model", "missing_from_header"])
+      || typeof alignment.status !== "string" || !Object.hasOwn(alignments, alignment.status)
+      || !boundedInteger(alignment.absent_from_model, 0, 512)
+      || !boundedInteger(alignment.missing_from_header, 0, design.samples)) {
+      throw new Error("The counts-only report has invalid sample alignment totals.");
+    }
+    const headerSize = design.samples - alignment.missing_from_header + alignment.absent_from_model;
+    const differs = alignment.absent_from_model > 0 || alignment.missing_from_header > 0;
+    if (!boundedInteger(headerSize, 1, 512) || (alignment.status === "mismatch") !== differs) {
+      throw new Error("The counts-only report has inconsistent sample alignment totals.");
+    }
+  }
+  const blocked = contrasts.non_estimable > 0 || alignment?.status === "mismatch";
+  if (receipt.status !== (blocked ? "blocked" : "pass")) {
+    throw new Error("The counts-only report status disagrees with its totals.");
+  }
+  return receipt;
+}
+
 function parseReceipt(value) {
   let receipt;
   try {
@@ -61,8 +112,9 @@ function parseReceipt(value) {
   } catch {
     throw new Error("Open a complete JSON receipt from Omics Design Audit.");
   }
+  if (receipt?.format === COUNTS_FORMAT) return parseCounts(receipt);
   if (receipt?.format !== RECEIPT_FORMAT) {
-    throw new Error("This viewer expects an " + RECEIPT_FORMAT + " receipt.");
+    throw new Error("Open an Omics Design Audit proof receipt or counts-only report.");
   }
   const { design, contrasts, alignment } = receipt;
   if (!design || !textList(design.columns, 64) || !design.columns.length
@@ -100,28 +152,34 @@ function addPair(list, name, value) {
   list.append(node("dt", name), node("dd", value));
 }
 
-function showAlignment(alignment) {
+function showAlignment(alignment, countsOnly) {
   const details = id("alignment-details");
   const evidence = id("alignment-evidence");
+  const counts = id("alignment-counts");
   text("alignment-status", alignment ? alignments[alignment.status] : "Header unchecked.");
   details.open = false;
   evidence.replaceChildren();
-  if (alignment?.status === "mismatch") {
+  counts.replaceChildren();
+  if (countsOnly && alignment) {
+    addPair(counts, "Missing from the feature header", alignment.missing_from_header);
+    addPair(counts, "Header IDs absent from the model", alignment.absent_from_model);
+  } else if (alignment?.status === "mismatch") {
     addPair(evidence, "Missing from the feature header", alignment.missing_from_header.join(", ") || "None");
     addPair(evidence, "Header IDs absent from the model", alignment.absent_from_model.join(", ") || "None");
   } else if (alignment) {
     addPair(evidence, "Header positions in model order (1-based)", alignment.header_positions_in_model_order.join(", "));
   }
   details.hidden = !evidence.children.length;
+  counts.hidden = !counts.children.length;
 }
 
 function showRank(design) {
   const details = id("rank-details");
   const evidence = id("rank-evidence");
-  const proof = design.certificate;
+  const proof = design?.certificate;
   evidence.replaceChildren();
   details.open = false;
-  const width = design.columns.length;
+  const width = design?.columns.length;
   const valid = proof && positions(proof.minor_rows, design.samples, design.rank)
     && positions(proof.minor_columns, width, design.rank)
     && Array.isArray(proof.nullspace) && proof.nullspace.length === width - design.rank;
@@ -192,25 +250,7 @@ function showContrast(design, contrast, buttons, index) {
   }
 }
 
-function showReceipt(receipt, example, focus = false) {
-  const sample = examples[example];
-  const { design, contrasts } = receipt;
-  for (const button of sampleButtons) {
-    button.setAttribute("aria-pressed", String(button.dataset.example === example));
-  }
-  text("receipt-source", sample ? "Synthetic example" : "Local file");
-  text("receipt-title", sample ? sample.title : "Saved proof receipt");
-  text("receipt-context", sample ? sample.context : "Values below are read from your receipt. Use the CLI to verify them against the original inputs.");
-  text("sample-count", design.samples);
-  text("column-count", design.columns.length);
-  text("design-rank", design.rank);
-  text("residual-df", design.residual_df);
-  showRank(design);
-  showAlignment(receipt.alignment);
-  const download = id("receipt-json");
-  download.hidden = !sample;
-  if (sample) download.href = sample.path;
-  else download.removeAttribute("href");
+function showDetailed(design, contrasts) {
   const buttons = contrasts.map((contrast) => {
     const button = node("button", undefined, "contrast-button");
     button.type = "button";
@@ -224,6 +264,47 @@ function showReceipt(receipt, example, focus = false) {
   }
   id("contrast-choices").replaceChildren(...buttons);
   showContrast(design, contrasts[0], buttons, 0);
+}
+
+function showCounts(receipt) {
+  for (const name of ["contrast-choices", "proof-title", "proof-summary", "proof-equation", "proof-data"]) {
+    id(name).replaceChildren();
+  }
+  const status = id("counts-status");
+  status.dataset.outcome = receipt.status === "pass" ? "estimable" : "blocked";
+  status.textContent = receipt.status === "pass" ? "Audit passed" : "Audit blocked";
+  text("contrast-total", receipt.contrasts.total);
+  text("contrast-estimable", receipt.contrasts.estimable);
+  text("contrast-blocked", receipt.contrasts.non_estimable);
+}
+
+function showReceipt(receipt, example, focus = false) {
+  const sample = examples[example];
+  const { design, contrasts } = receipt;
+  const countsOnly = receipt.format === COUNTS_FORMAT;
+  for (const button of sampleButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.example === example));
+  }
+  text("receipt-source", sample ? "Synthetic example" : "Local file");
+  text("receipt-title", sample?.title ?? (countsOnly ? "Counts-only report" : "Saved proof receipt"));
+  const context = countsOnly
+    ? "This report contains aggregate totals. Open a full proof receipt to inspect individual certificates."
+    : "Values below are read from your receipt. Use the CLI to verify them against the original inputs.";
+  text("receipt-context", sample?.context ?? context);
+  text("sample-count", design.samples);
+  text("column-count", countsOnly ? design.columns : design.columns.length);
+  text("design-rank", design.rank);
+  text("residual-df", design.residual_df);
+  showRank(countsOnly ? null : design);
+  showAlignment(receipt.alignment, countsOnly);
+  const download = id("receipt-json");
+  download.hidden = !sample;
+  if (sample) download.href = sample.path;
+  else download.removeAttribute("href");
+  id("detailed-report").hidden = countsOnly;
+  id("counts-report").hidden = !countsOnly;
+  if (countsOnly) showCounts(receipt);
+  else showDetailed(design, contrasts);
   id("receipt").hidden = false;
   if (focus) id("receipt-title").focus();
 }
