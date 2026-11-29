@@ -1,0 +1,3 @@
+contrast,intercept,condition_B,batch_2
+condition only,0,1,0
+condition plus batch,0,1,1

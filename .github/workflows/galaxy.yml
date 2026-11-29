@@ -1,0 +1,59 @@
+name: Galaxy wrapper
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'integrations/galaxy/**'
+      - '.github/workflows/galaxy.yml'
+  pull_request:
+    paths:
+      - 'integrations/galaxy/**'
+      - '.github/workflows/galaxy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  galaxy-25-1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: galaxyproject/galaxy
+          ref: 67d98b2b6bd163477507b383926a007f26f188d2 # v25.1.3
+          path: galaxy-source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Install Planemo and the verified released command
+        run: |
+          python -m pip install 'planemo==0.75.48'
+          python -m pip install --no-deps 'https://github.com/vxxqv/omics-design-audit/releases/download/v0.1.0/omics_design_audit-0.1.0-py3-none-any.whl#sha256=0e5e000801ca8730b58f921c5933a29195d11cb0c649f6edb3e33641b1c28a85'
+          omics-design-audit --version
+      - name: Check the wrapper and ToolShed manifest
+        run: |
+          planemo lint --fail_level warn integrations/galaxy/omics_design_audit.xml
+          planemo shed_lint --fail_level warn integrations/galaxy
+      - name: Exercise the tool on Galaxy
+        env:
+          GALAXY_SKIP_CLIENT_BUILD: '1'
+        run: |
+          planemo test --galaxy_root galaxy-source --no_conda_auto_init --no_conda_auto_install \
+            --no_install_resolver_dependencies --no_shed_install \
+            --test_output tool_test_output.html --test_output_json tool_test_output.json \
+            integrations/galaxy/omics_design_audit.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: galaxy-test-report
+          path: |
+            tool_test_output.html
+            tool_test_output.json
+          if-no-files-found: ignore

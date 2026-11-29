@@ -1,0 +1,133 @@
+<tool id="omics_design_audit" name="Omics Design Audit" version="@TOOL_VERSION@+galaxy0" profile="25.1">
+    <description>check which contrasts are estimable from an exported model matrix</description>
+    <macros>
+        <token name="@TOOL_VERSION@">0.1.0</token>
+    </macros>
+    <requirements>
+        <requirement type="package" version="@TOOL_VERSION@">omics-design-audit</requirement>
+    </requirements>
+    <stdio>
+        <exit_code range="1" level="warning" description="Audit blocked. The receipt contains the contrast or sample alignment findings." />
+        <exit_code range="2:" level="fatal" description="Omics Design Audit could not complete." />
+        <exit_code range=":-1" level="fatal" description="Omics Design Audit was interrupted." />
+    </stdio>
+    <version_command>omics-design-audit --version</version_command>
+    <command><![CDATA[
+        ## Galaxy stages datasets with a .dat suffix. The CLI uses suffixes to
+        ## select CSV or TSV. Use fixed aliases without changing dataset bytes.
+        #set $model_suffix = 'csv' if $model.ext == 'csv' else 'tsv'
+        #set $contrast_suffix = 'csv' if $contrasts.ext == 'csv' else 'tsv'
+        ln -s -- '$model' 'model.$model_suffix' || exit 2;
+        ln -s -- '$contrasts' 'contrasts.$contrast_suffix' || exit 2;
+        #if $feature_table
+            #set $feature_suffix = 'csv' if $feature_table.ext == 'csv' else 'tsv'
+            ln -s -- '$feature_table' 'feature-table.$feature_suffix' || exit 2;
+        #end if
+        status=0;
+        omics-design-audit audit
+            --model 'model.$model_suffix'
+            --contrasts 'contrasts.$contrast_suffix'
+            #if $feature_table
+                --feature-table 'feature-table.$feature_suffix'
+            #end if
+            --output 'audit-receipt.json' || status=\$?;
+        case "\$status" in
+            0|1) ;;
+            *) exit "\$status" ;;
+        esac;
+        if [ ! -s 'audit-receipt.json' ]; then
+            printf '%s\n' 'Omics Design Audit did not produce a receipt.' >&2;
+            exit 2;
+        fi;
+        cat 'audit-receipt.json' > '$receipt' || exit 2;
+        if [ "\$status" -eq 1 ]; then
+            printf '%s\n' 'Audit blocked. Review the contrast and sample alignment findings in the JSON receipt.' >&2;
+        fi;
+        exit "\$status"
+    ]]></command>
+    <inputs>
+        <param name="model" type="data" format="csv,tsv,tabular" label="Design matrix" help="Use sample_id as the first column and one column per model coefficient." />
+        <param name="contrasts" type="data" format="csv,tsv,tabular" label="Contrasts" help="Use contrast as the first column and the same coefficient names as the design matrix." />
+        <param name="feature_table" type="data" format="csv,tsv,tabular" optional="true" label="Feature table for checking sample IDs" help="Only its header is used. The first column names features and the other columns name samples." />
+    </inputs>
+    <outputs>
+        <data name="receipt" format="json" label="${tool.name} on ${on_string}: receipt" />
+    </outputs>
+    <tests>
+        <test expect_exit_code="0">
+            <param name="model" value="paired-model.csv" ftype="csv" />
+            <param name="contrasts" value="paired-contrasts.csv" ftype="csv" />
+            <param name="feature_table" value="paired-feature-table.tsv" ftype="tabular" />
+            <output name="receipt">
+                <assert_contents>
+                    <has_text text="&quot;rank&quot;: 3" />
+                    <has_text text="&quot;estimable&quot;: true" />
+                    <has_text text="&quot;status&quot;: &quot;aligned&quot;" />
+                </assert_contents>
+            </output>
+        </test>
+        <test expect_exit_code="1">
+            <param name="model" value="confounded-model.csv" ftype="csv" />
+            <param name="contrasts" value="confounded-contrasts.csv" ftype="csv" />
+            <output name="receipt">
+                <assert_contents>
+                    <has_text text="&quot;rank&quot;: 2" />
+                    <has_text text="&quot;estimable&quot;: false" />
+                    <has_text text="&quot;estimable&quot;: true" />
+                </assert_contents>
+            </output>
+            <assert_stderr>
+                <has_text text="Audit blocked." />
+            </assert_stderr>
+        </test>
+        <test expect_exit_code="1">
+            <param name="model" value="paired-model.csv" ftype="csv" />
+            <param name="contrasts" value="paired-contrasts.csv" ftype="csv" />
+            <param name="feature_table" value="confounded-feature-table.tsv" ftype="tsv" />
+            <output name="receipt">
+                <assert_contents>
+                    <has_text text="&quot;estimable&quot;: true" />
+                    <has_text text="&quot;status&quot;: &quot;mismatch&quot;" />
+                </assert_contents>
+            </output>
+            <assert_stderr>
+                <has_text text="Audit blocked." />
+            </assert_stderr>
+        </test>
+        <test expect_failure="true" expect_exit_code="2">
+            <param name="model" value="paired-model.csv" ftype="csv" />
+            <param name="contrasts" value="confounded-contrasts.csv" ftype="csv" />
+            <assert_stderr>
+                <has_text text="missing ['pair_2'], unexpected ['batch_2']" />
+            </assert_stderr>
+        </test>
+    </tests>
+    <help><![CDATA[
+Check an exported design matrix before interpreting parameter contrasts. The
+tool computes exact rank and residual degrees of freedom and returns a
+certificate for each requested contrast. It reads explicit inputs such as
+design matrices exported with R's ``model.matrix()``.
+
+Upload comma-separated files as **CSV** and tab-separated files as **TSV** or
+**tabular**.
+The design matrix starts with ``sample_id``. The contrast table starts with
+``contrast`` and uses the design matrix's coefficient names. An optional
+feature table can check sample IDs and order from its header.
+
+A blocked audit keeps the JSON receipt and adds a job warning. Open the
+receipt to find contrasts that the supplied design cannot estimate or to
+inspect any missing or unexpected sample IDs. Invalid tables fail the job
+with the input diagnostic. The tool checks algebraic estimability of the
+supplied design. Selecting a model and interpreting scientific effects are
+separate steps.
+    ]]></help>
+    <citations>
+        <citation type="bibtex"><![CDATA[
+@misc{patni_omics_design_audit,
+    author = {Patni, Vivaan},
+    title = {Omics Design Audit},
+    url = {https://github.com/vxxqv/omics-design-audit}
+}
+        ]]></citation>
+    </citations>
+</tool>
