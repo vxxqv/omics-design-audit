@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "omics-design-audit"
+version = "0.1.0"
+description = "Verifiable contrast estimability checks for exported omics model matrices"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Vivaan Patni" }]
+keywords = ["bioinformatics", "differential-expression", "estimability", "experiment-design"]
+
+[project.urls]
+Documentation = "https://vxxqv.github.io/omics-design-audit/"
+Repository = "https://github.com/vxxqv/omics-design-audit"
+Issues = "https://github.com/vxxqv/omics-design-audit/issues"
+
+[project.scripts]
+omics-design-audit = "omics_design_audit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
