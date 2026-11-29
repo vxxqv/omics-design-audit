@@ -10,6 +10,7 @@ from .tabular import Alignment, Contrasts, ModelMatrix
 
 
 FORMAT = "omics-design-audit/v1"
+COUNTS_FORMAT = "omics-design-audit/counts-v1"
 MAX_RECEIPT_BYTES = 16 * 1024 * 1024
 _EXACT = re.compile(r"-?(?:0|[1-9][0-9]{0,2466})(?:/[1-9][0-9]{0,2466})?\Z")
 _MAX_PROOF_BITS = 8192
@@ -62,6 +63,32 @@ def build_receipt(model: ModelMatrix, contrasts: Contrasts, alignment: Alignment
         },
         "alignment": _alignment_data(alignment),
         "contrasts": results,
+    }
+
+
+def build_counts_report(receipt: dict[str, Any]) -> dict[str, Any]:
+    """Select only aggregate outcomes from an internally generated proof receipt."""
+    design = receipt["design"]
+    results = receipt["contrasts"]
+    alignment = receipt["alignment"]
+    estimable = sum(result["estimable"] for result in results)
+    non_estimable = len(results) - estimable
+    aligned = alignment is None or alignment["status"] != "mismatch"
+    return {
+        "format": COUNTS_FORMAT,
+        "status": "pass" if non_estimable == 0 and aligned else "blocked",
+        "design": {
+            "samples": design["samples"],
+            "columns": len(design["columns"]),
+            "rank": design["rank"],
+            "residual_df": design["residual_df"],
+        },
+        "alignment": None if alignment is None else {
+            "status": alignment["status"],
+            "absent_from_model": len(alignment["absent_from_model"]),
+            "missing_from_header": len(alignment["missing_from_header"]),
+        },
+        "contrasts": {"total": len(results), "estimable": estimable, "non_estimable": non_estimable},
     }
 
 
