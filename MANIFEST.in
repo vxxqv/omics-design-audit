@@ -2,5 +2,6 @@ include CITATION.cff CONTRIBUTING.md SECURITY.md
 recursive-include docs *.md
 recursive-include examples *.csv *.tsv
 recursive-include integrations *.md *.R *.py
+include integrations/offline/requirements-v0.1.0.txt
 recursive-include site *.html *.css *.js *.json
 recursive-include tests *.py

@@ -1,0 +1,2 @@
+# GitHub v0.1.0 release: omics_design_audit-0.1.0-py3-none-any.whl
+omics-design-audit==0.1.0 --hash=sha256:0e5e000801ca8730b58f921c5933a29195d11cb0c649f6edb3e33641b1c28a85
