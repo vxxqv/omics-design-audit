@@ -3,6 +3,8 @@ message: Cite the version that produced your audit receipt.
 title: Omics Design Audit
 type: software
 version: 0.2.0
+date-released: 2026-11-29
+doi: 10.5281/zenodo.24664339
 authors:
   - family-names: Patni
     given-names: Vivaan
