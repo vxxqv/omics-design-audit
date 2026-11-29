@@ -43,7 +43,7 @@ class CliTest(unittest.TestCase):
             capture_output=True, text=True, timeout=15, check=False,
         )
         self.assertEqual((result.returncode, result.stderr), (0, ""))
-        self.assertEqual(result.stdout.split()[-1], __version__)
+        self.assertEqual(result.stdout, f"omics-design-audit {__version__}\n")
         try:
             distribution_version = version("omics-design-audit")
         except PackageNotFoundError:

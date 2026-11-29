@@ -14,7 +14,7 @@ from .tabular import read_contrasts, read_model, read_sample_header
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog="omics-design-audit", description=__doc__)
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     modes = parser.add_subparsers(dest="mode", required=True)
     audit = modes.add_parser("audit", help="compute exact contrast certificates")
