@@ -47,4 +47,13 @@ jobs:
         run: |
           planemo test --galaxy_root galaxy-source --no_conda_auto_init --no_conda_auto_install \
             --no_install_resolver_dependencies --no_shed_install \
+            --test_output tool_test_output.html --test_output_json tool_test_output.json \
             integrations/galaxy/omics_design_audit.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: galaxy-test-report
+          path: |
+            tool_test_output.html
+            tool_test_output.json
+          if-no-files-found: ignore
