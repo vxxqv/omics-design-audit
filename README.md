@@ -1,8 +1,10 @@
 # Omics Design Audit
 
+[![CI](https://github.com/vxxqv/omics-design-audit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/omics-design-audit/actions/workflows/ci.yml) [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24659760.svg)](https://doi.org/10.5281/zenodo.24659760)
+
 Check which planned contrasts an exported omics model matrix can identify. Omics Design Audit produces an exact certificate for each contrast and for the matrix rank. Review the evidence before fitting, or run the check as a workflow gate after generating the matrix.
 
-[Documentation and interactive examples](https://vxxqv.github.io/omics-design-audit/) · [Downloads](https://github.com/vxxqv/omics-design-audit/releases) · [Base R integration](integrations/r/README.md)
+[Documentation and interactive examples](https://vxxqv.github.io/omics-design-audit/) · [Downloads](https://github.com/vxxqv/omics-design-audit/releases) · [Base R](integrations/r/README.md) · [Galaxy](integrations/galaxy/README.rst) · [Nextflow](integrations/nextflow/README.md)
 
 ## Install
 
