@@ -23,14 +23,14 @@
             #set $feature_suffix = 'csv' if $feature_table.ext == 'csv' else 'tsv'
             ln -s -- '$feature_table' 'feature-table.$feature_suffix' || exit 2;
         #end if
+        status=0;
         omics-design-audit audit
             --model 'model.$model_suffix'
             --contrasts 'contrasts.$contrast_suffix'
             #if $feature_table
                 --feature-table 'feature-table.$feature_suffix'
             #end if
-            --output 'audit-receipt.json';
-        status=\$?;
+            --output 'audit-receipt.json' || status=\$?;
         case "\$status" in
             0|1) ;;
             *) exit "\$status" ;;
