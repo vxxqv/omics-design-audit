@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Open counts-only receipts in the browser viewer. The view reports rank and contrast totals without displaying sample names or individual proofs.
+- Run the shared, pinned counts-only example in GitHub Actions.
+
 ## 0.2.0
 
 - Added `audit --counts-only` for sharing rank, residual degrees of freedom, contrast counts, and optional sample alignment counts. The JSON omits individual names, inputs, and proofs. Use the full receipt for `verify`.
