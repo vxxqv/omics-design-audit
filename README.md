@@ -8,10 +8,10 @@ Check which planned contrasts an exported omics model matrix can identify. Omics
 
 ## Install
 
-Requires Python 3.11 or later. The installed command has no runtime dependencies and runs locally. Download the 0.2.0 wheel and install it from the directory where you saved it. [GitHub Releases](https://github.com/vxxqv/omics-design-audit/releases)
+Requires Python 3.11 or later. The installed command has no runtime dependencies and runs locally. Download the 0.2.1 wheel and install it from the directory where you saved it. [GitHub Releases](https://github.com/vxxqv/omics-design-audit/releases)
 
 ```sh
-python -m pip install ./omics_design_audit-0.2.0-py3-none-any.whl
+python -m pip install ./omics_design_audit-0.2.1-py3-none-any.whl
 omics-design-audit --version
 ```
 
