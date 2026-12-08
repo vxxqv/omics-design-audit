@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: Cite the version that produced your audit receipt.
 title: Omics Design Audit
 type: software
-version: 0.2.0
-date-released: 2026-11-29
-doi: 10.5281/zenodo.24664339
+version: "0.2.1"
+date-released: 2026-12-08
+
 authors:
   - family-names: Patni
     given-names: Vivaan
@@ -18,3 +18,11 @@ keywords:
   - experimental design
   - estimability
   - reproducibility
+references:
+  - type: software
+    title: "omics-design-audit"
+    version: "0.2.0"
+    doi: "10.5281/zenodo.24664339"
+    authors:
+      - family-names: Patni
+        given-names: Vivaan
