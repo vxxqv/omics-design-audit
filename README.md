@@ -8,10 +8,10 @@ Check which planned contrasts an exported omics model matrix can identify. Omics
 
 ## Install
 
-Requires Python 3.11 or later. The installed command has no runtime dependencies and runs locally. Download the 0.2.1 wheel and install it from the directory where you saved it. [GitHub Releases](https://github.com/vxxqv/omics-design-audit/releases)
+Requires Python 3.11 or later. The installed command has no runtime dependencies and runs locally. Download the 0.3.0 wheel and install it from the directory where you saved it. [GitHub Releases](https://github.com/vxxqv/omics-design-audit/releases)
 
 ```sh
-python -m pip install ./omics_design_audit-0.2.1-py3-none-any.whl
+python -m pip install ./omics_design_audit-0.3.0-py3-none-any.whl
 omics-design-audit --version
 ```
 
@@ -29,6 +29,16 @@ omics-design-audit verify paired.json --model examples/paired/model.csv --contra
 ```
 
 It reports three identifiable dimensions in four samples, one residual degree of freedom, and an estimable `condition B vs A` contrast. The `confounded` example represents all condition B samples in batch 2. It returns a certificate against `condition only` and a separate certificate for the estimable `condition plus batch`. Try both receipts in the [browser demo](https://vxxqv.github.io/omics-design-audit/#demo).
+
+### Compare two revisions
+
+Both models in this example have rank two and the same number of estimable contrasts. The revision loses A and gains C. The command returns 1 for the loss, even when the totals match.
+
+```sh
+omics-design-audit compare --baseline examples/revision/baseline.csv --candidate examples/revision/candidate.csv --contrasts examples/revision/contrasts.csv --counts-only
+```
+
+Omit `--counts-only` to see each named outcome. A zero exit means no losses. Use `audit` to check for existing blocks. [Comparison guide](docs/comparison.md)
 
 ### Input contract
 
