@@ -120,15 +120,19 @@
     <section class="section" id="cli" aria-labelledby="cli-title">
       <div class="section-heading">
         <h2 id="cli-title">Run it locally</h2>
-        <p>Python 3.11 or newer. Download the 0.2.0 wheel from <a href="https://github.com/vxxqv/omics-design-audit/releases">GitHub Releases</a>. This version adds aggregate-only output with <code>audit --counts-only</code>.</p>
+        <p>Python 3.11 or newer. Download the 0.3.0 wheel from <a href="https://github.com/vxxqv/omics-design-audit/releases">GitHub Releases</a>. Version 0.3 adds a check for lost contrasts between exports.</p>
       </div>
-      <pre><code>python -m pip install ./omics_design_audit-0.2.0-py3-none-any.whl</code></pre>
+      <pre><code>python -m pip install ./omics_design_audit-0.3.0-py3-none-any.whl</code></pre>
       <h3>Audit the confounded example</h3>
       <p>From the repository root, run the command below. It writes a new receipt and exits <code>1</code> because one contrast is blocked. Omit <code>--output</code> to write JSON to standard output.</p>
       <pre><code>omics-design-audit audit --model examples/confounded/model.csv --contrasts examples/confounded/contrasts.csv --feature-table examples/confounded/feature-table.tsv --output proof.json</code></pre>
       <h3>Verify the receipt</h3>
       <p>Use the same original model, contrasts and, when supplied, feature table. A valid certificate for a blocked contrast verifies successfully.</p>
       <pre><code>omics-design-audit verify proof.json --model examples/confounded/model.csv --contrasts examples/confounded/contrasts.csv --feature-table examples/confounded/feature-table.tsv</code></pre>
+      <h3>Compare revisions</h3>
+      <p>Here the rank stays at two, but A becomes blocked as C becomes estimable. The command exits <code>1</code> for the loss. Exit <code>0</code> means no new losses, even when a contrast remains blocked. Exit <code>2</code> signals an error. Run <code>audit</code> for a full receipt to open in this viewer.</p>
+      <pre><code>omics-design-audit compare --baseline examples/revision/baseline.csv --candidate examples/revision/candidate.csv --contrasts examples/revision/contrasts.csv --counts-only</code></pre>
+      <p><a href="https://github.com/vxxqv/omics-design-audit/blob/main/docs/comparison.md">Compare the four possible outcomes</a></p>
       <h3>Exit codes</h3>
       <table class="exit-codes">
         <thead><tr><th scope="col">Code</th><th scope="col">Audit</th><th scope="col">Verify</th></tr></thead>

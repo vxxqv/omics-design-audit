@@ -1,0 +1,5 @@
+contrast,c,b,a
+A,0,0,1
+B,0,1,0
+C,1,0,0
+A minus C,-1,0,1

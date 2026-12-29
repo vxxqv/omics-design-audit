@@ -36,3 +36,7 @@ Exact arithmetic refers to the exported numeric matrix. Near-collinearity in a f
 | `contrasts` | Integer `total`, `estimable`, and `non_estimable` counts. |
 
 The same exit codes apply. Exit `0` accompanies `pass`, exit `1` accompanies `blocked`, and exit `2` reports an input, arithmetic, or output failure. Diagnostics from a running counts-only audit identify the failed stage with no input values or paths. To investigate, run a detailed audit in a private environment. `verify` requires the full `omics-design-audit/v1` receipt.
+
+## Comparing revisions
+
+The [comparison command](comparison.md) independently checks each full receipt before summarising transitions. A comparison is a derived report. To archive the underlying proofs, run `audit` once on each model with the same contrast table and verify each receipt against its corresponding inputs.
