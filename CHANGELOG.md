@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Compare two model exports against a single contrast table and flag losses even when rank and total estimable counts stay constant.
+- Verify both sets of certificates before reporting named transitions or counts only.
+- Add a reproducible example with all four outcomes and a CI replay. Existing audit and verify formats are unchanged.
+
 ## 0.2.1
 
 - Open counts-only receipts in the browser viewer. The view reports rank and contrast totals without displaying sample names or individual proofs.
